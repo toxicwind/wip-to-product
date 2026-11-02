@@ -8,9 +8,20 @@ import { cosine, embedMany } from "../../forge/hf/hf.ts";
 
 const WIP = process.env.WIP_DIR || "/home/toxic/pens/wip/products";
 const PENS = "/home/toxic/pens";
+const ARCHIVE =
+  process.env.WIP_ARCHIVE_DIR || "/home/toxic/pens/estate/archive/2026-11-02-wip-firesafe";
 const DRY = process.argv.includes("--dry");
 const EMBED_URL = "https://freeinference.org/v1/embeddings";
 const MODEL = "bge-m3";
+
+// Deterministic noise routing — no embedding needed. These are cache/probe/tmp
+// artifacts whose semantic score is meaningless; send them straight to archive.
+const NOISE = [
+  /\.whl$/i, /\.tar\.gz$/i, /\.zip$/i, /\.egg-info$/i,  // pip/build caches
+  /probe/i, /\.log$/i, /trace/i,                          // probe/log traces
+  /\.tmp$|\.orig$|\.bak[0-9-]*$/i,                        // editor/merge residue
+  /^merged\.|^p\.out$|^pong\.out$/i,                      // scratch output
+];
 
 // Product-home concept prompts (centroid sources, normalized once).
 const HOMES: Array<[string, string[]]> = [
@@ -52,11 +63,26 @@ async function main() {
         if (s > bestScore) { bestScore = s; best = home; }
       }
       const src = join(WIP, name);
-      const st = statSync(src);
+      let st;
+      try { st = statSync(src); } catch { return; } // concurrent remover/broken link — skip
+      // Noise pre-filter: deterministic archive routing, zero embed cost and
+      // zero mis-classification risk for pip-wheel/probe/tmp residue.
+      if (NOISE.some((re) => re.test(name))) {
+        rows.push({ src, dest: join(ARCHIVE, name), score: -1, kind: st.isDirectory() ? "dir" : "file" });
+        return;
+      }
+      // Confidence zones (learned from the 1281-item dry run):
+      //   ≥0.50  → move to the classified product home (piped wheel caches,
+      //            probe logs score 0.38-0.47 → NOT ownership, keep out)
+      //   0.30-0.49 → archive candidate (firesafe) — ambiguous noise, never
+      //            blind-move into a product that doesn't own it
+      //   <0.30  → keep in wip
       const dest =
-        bestScore >= 0.30
+        bestScore >= 0.50
           ? join(PENS, best === "pens-docs" ? "wip" : best === "lg-fleet" ? "fleet/devices/lg-fleet" : mapHome(best))
-          : null;
+          : bestScore >= 0.30
+            ? join(ARCHIVE, name)
+            : null;
       rows.push({ src, dest, score: Math.round(bestScore * 100) / 100, kind: st.isDirectory() ? "dir" : "file" });
     });
     console.error("classified", Math.min(i + B, entries.length), "/", entries.length);
