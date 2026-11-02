@@ -1,0 +1,12 @@
+{
+  "name": "wip-to-product",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Classify wip/ scratch into real pens product homes; manifest + dry-run + move.",
+  "scripts": {
+    "scan": "bun run src/index.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4"
+  }
+}
