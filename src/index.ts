@@ -9,7 +9,7 @@ import { cosine, embedMany } from "../../forge/hf/hf.ts";
 const WIP = process.env.WIP_DIR || "/home/toxic/pens/wip/products";
 const PENS = "/home/toxic/pens";
 const ARCHIVE =
-  process.env.WIP_ARCHIVE_DIR || "/home/toxic/pens/estate/archive/2026-11-02-wip-firesafe";
+  process.env.WIP_ARCHIVE_DIR || "/home/toxic/pens/Pens/archive/2026-11-02-wip-firesafe";
 const DRY = process.argv.includes("--dry");
 const EMBED_URL = "https://freeinference.org/v1/embeddings";
 const MODEL = "bge-m3";
@@ -31,7 +31,7 @@ const HOMES: Array<[string, string[]]> = [
   ["kappa", ["kappa agent tui coding tool skill runtime session"]],
   ["thresher", ["thresher mcp gateway proxy server tool federation"]],
   ["kryptos", ["kryptos secrets keyring credentials secretsmith"]],
-  ["estate", ["estate control plane pitchfork daemon config ports supervisor logs"]],
+  ["Pens", ["Pens control plane pitchfork daemon config ports supervisor logs"]],
   ["paper-finder", ["paper arxiv research scholarly search reader"]],
   ["pens-docs", ["pens planning checkpoint note document todo audit analysis md"]],
 ];
@@ -113,7 +113,7 @@ function mapHome(home: string): string {
     "kappa": "olympus/products/kappa",
     "thresher": "barn/products/thresher",
     "kryptos": "olympus/products/kryptos",
-    "estate": "estate",
+    "Pens": "Pens",
     "paper-finder": "ranch/products/paper-poller",
     "pens-docs": "wip",
   };
